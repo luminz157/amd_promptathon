@@ -75,14 +75,13 @@ function ScoreRing({ score }) {
   );
 }
 
-export default function FoodLog({ selectedGoal, goalLabel, onGroceryReady }) {
-  const [meals, setMeals] = useState({ breakfast: "", lunch: "", snacks: "", dinner: "" });
+export default function FoodLog({ selectedGoal, goalLabel, onGroceryReady, mealLogs, setMealLogs }) {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
 
-  const filledMeals = Object.entries(meals).filter(([, v]) => v.trim());
-  const emptyMeals = MEAL_SLOTS.filter(s => !meals[s.key].trim());
+  const filledMeals = Object.entries(mealLogs).filter(([, v]) => v.trim());
+  const emptyMeals = MEAL_SLOTS.filter(s => !mealLogs[s.key].trim());
 
   const analyze = async () => {
     if (filledMeals.length === 0) return;
@@ -111,7 +110,10 @@ Respond ONLY with valid JSON (no markdown, no extra text):
   "negatives": ["point 1", "point 2"],
   "nextSteps": ["step 1", "step 2"],
   ${suggestionsSchema}
-  "groceryList": ["item1", "item2", "item3", "item4", "item5", "item6"]
+  "groceryList": [
+    {"name": "item1", "reason": "why it helps the goal"},
+    {"name": "item2", "reason": "why it helps the goal"}
+  ]
 }`;
 
     try {
@@ -162,7 +164,7 @@ Respond ONLY with valid JSON (no markdown, no extra text):
                 <div style={{ fontWeight: 700, fontSize: 15, color: "var(--text-1)" }}>{slot.label}</div>
                 <div style={{ fontSize: 11, color: "var(--text-3)" }}>{slot.time}</div>
               </div>
-              {meals[slot.key].trim() && (
+              {mealLogs[slot.key].trim() && (
                 <span style={{ marginLeft: "auto", background: "rgba(34,197,94,0.1)", color: "#4ade80", borderRadius: 99, padding: "2px 10px", fontSize: 11, fontWeight: 600, display: "flex", alignItems: "center", gap: 4 }}>
                   <CheckIcon /> Logged
                 </span>
@@ -170,8 +172,8 @@ Respond ONLY with valid JSON (no markdown, no extra text):
             </div>
             <textarea
               className="input"
-              value={meals[slot.key]}
-              onChange={e => setMeals(prev => ({ ...prev, [slot.key]: e.target.value }))}
+              value={mealLogs[slot.key]}
+              onChange={e => setMealLogs(prev => ({ ...prev, [slot.key]: e.target.value }))}
               rows={2}
               placeholder={slot.placeholder}
               style={{ resize: "none", fontSize: 13 }}

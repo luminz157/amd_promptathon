@@ -65,14 +65,35 @@ const TABS = [
 
 export default function App() {
   const [activeTab, setActiveTab] = useState("goal");
-  const [selectedGoal, setSelectedGoal] = useState("");
-  const [goalLabel, setGoalLabel] = useState("");
-  const [theme, setTheme] = useState("dark");
-  const [groceryItems, setGroceryItems] = useState([]);
+  const [selectedGoal, setSelectedGoal] = useState(() => localStorage.getItem("nudge_goalId") || "");
+  const [goalLabel, setGoalLabel] = useState(() => localStorage.getItem("nudge_goalLabel") || "");
+  const [theme, setTheme] = useState(() => localStorage.getItem("nudge_theme") || "dark");
+  const [groceryItems, setGroceryItems] = useState(() => {
+    const saved = localStorage.getItem("nudge_grocery");
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [mealLogs, setMealLogs] = useState(() => {
+    const saved = localStorage.getItem("nudge_meals");
+    return saved ? JSON.parse(saved) : { breakfast: "", lunch: "", snacks: "", dinner: "" };
+  });
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("nudge_theme", theme);
   }, [theme]);
+
+  useEffect(() => {
+    localStorage.setItem("nudge_goalId", selectedGoal);
+    localStorage.setItem("nudge_goalLabel", goalLabel);
+  }, [selectedGoal, goalLabel]);
+
+  useEffect(() => {
+    localStorage.setItem("nudge_grocery", JSON.stringify(groceryItems));
+  }, [groceryItems]);
+
+  useEffect(() => {
+    localStorage.setItem("nudge_meals", JSON.stringify(mealLogs));
+  }, [mealLogs]);
 
   const handleGoalSet = (goal, label) => {
     setSelectedGoal(goal);
@@ -179,9 +200,9 @@ export default function App() {
           )}
 
           {activeTab === "goal"    && <GoalSelector selectedGoal={selectedGoal} onGoalSet={handleGoalSet} />}
-          {activeTab === "log"     && <FoodLog selectedGoal={selectedGoal} goalLabel={goalLabel} onGroceryReady={handleGroceryReady} />}
+          {activeTab === "log"     && <FoodLog selectedGoal={selectedGoal} goalLabel={goalLabel} onGroceryReady={handleGroceryReady} mealLogs={mealLogs} setMealLogs={setMealLogs} />}
           {activeTab === "search"  && <FoodSearch selectedGoal={selectedGoal} goalLabel={goalLabel} />}
-          {activeTab === "grocery" && <GroceryPage groceryItems={groceryItems} goalLabel={goalLabel} />}
+          {activeTab === "grocery" && <GroceryPage groceryItems={groceryItems} selectedGoal={selectedGoal} goalLabel={goalLabel} />}
         </div>
       </main>
 
